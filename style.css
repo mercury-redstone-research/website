@@ -140,6 +140,16 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .adv-meta, .adv-detail { margin: 0; color: var(--muted); font-size: .9rem; }
 .adv-id, .adv-cve { font-family: var(--mono); }
 
+/* Advisories: the figures read from the firm's record when the page is built */
+.totals { margin: -.25rem 0 1.5rem; color: var(--muted); font-size: .95rem; }
+.totals strong { color: var(--fg); font-size: 1.2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.adv-record { margin-top: .2rem; }
+.sev { color: var(--fg); font-weight: 600; }
+h2.pending + .advisories, .adv-ids + .advisories { margin-top: 1rem; }
+.adv-ids { margin: 0; color: var(--muted); font-size: .9rem; }
+.adv-detail + .adv-detail { margin-top: .2rem; }
+.advisories time, .totals .stat, .adv-id { white-space: nowrap; }
+
 /* Footer */
 
 footer.site { padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
