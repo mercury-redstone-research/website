@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-OlJKI+QcwNE6p1dC07f64lGpLaVD/dGDdWx9lu1OktM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-cEt6CBHn2Sp8uBKxNnu0mqiJTHhfjNcMueNXqOMAiKs='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>Page not found &middot; Mercury-Redstone Research</title>
 <meta name="description" content="Page not found.">
@@ -159,6 +159,26 @@ h2.pending + .advisories, .adv-ids + .advisories { margin-top: 1rem; }
 .adv-ids { margin: 0; color: var(--muted); font-size: .9rem; }
 .adv-detail + .adv-detail { margin-top: .2rem; }
 .advisories time, .totals .stat, .adv-id { white-space: nowrap; }
+
+/* Write-ups: tables, commands and the wiring drawing */
+.scroll { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+pre { overflow-x: auto; margin: 0 0 1rem; padding: .9rem 1rem; border: 1px solid var(--rule); font: .88rem/1.55 var(--mono); }
+.wiring { display: block; width: 100%; max-width: 30rem; height: auto; margin: 1.5rem auto; font-family: var(--sans); }
+.wiring text { fill: var(--fg); font-size: 12px; }
+.wiring .cap { fill: var(--muted); }
+.wiring .num text, .wiring .sig text { text-anchor: middle; }
+.wiring .num text { fill: var(--muted); }
+.wiring .num.on text { fill: var(--bg); font-weight: 600; }
+.wiring .pad circle { fill: var(--bg); stroke: var(--muted); }
+.wiring .pad.on circle { fill: var(--accent); stroke: var(--accent); }
+.wiring .hole circle { fill: none; stroke: var(--muted); stroke-dasharray: 2 2; }
+.dated { margin-bottom: 1rem; }
+.wiring .wire path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.wiring .wire .gnd { stroke: var(--fg); }
+.wiring .wire .clk { stroke-dasharray: 7 4; }
 
 /* Footer */
 
