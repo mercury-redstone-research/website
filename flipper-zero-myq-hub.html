@@ -74,7 +74,7 @@
   --probe flipper-dap \
   --output enrollment.json</code></pre>
 <p>It took 12 seconds. The tool read three 4&nbsp;KB pages, twice each, while the hub kept running, and wrote nothing to it. What comes out is one private file with the hub&rsquo;s identity and its key.</p>
-<p>Then we sent the hub&rsquo;s connection to a computer of ours instead of Chamberlain&rsquo;s servers. It connected with that key about a minute later, and our computer has read the door as open and as closed since. While the hub is set up this way, the myQ app can&rsquo;t reach it.</p>
+<p>Then we sent the hub&rsquo;s connection to a computer of ours instead of Chamberlain&rsquo;s servers. It connected with that key about a minute later. Since then our computer has read the door as open and as closed, and has opened it once and closed it once with someone watching. The hub confirmed both. While the hub is set up this way, the myQ app can&rsquo;t reach it.</p>
 
 <h2>What it means for security</h2>
 <p>The debug port answered without any unlocking, so anyone who can open a hub like ours and put three wires on it while it&rsquo;s powered can read its key. That takes the hub in their hands. By the project&rsquo;s account each hub has a key of its own, so reading one gives you nothing on another.</p>
@@ -84,7 +84,7 @@
 <ul>
 <li>Use a hub you own, and keep the file private. It holds the hub&rsquo;s key.</li>
 <li>The pads are easy to damage. We soldered our wires and think we damaged some doing it. A clip with spring pins, like the one in the project&rsquo;s photos, is safer.</li>
-<li>We did this on one hub. We didn&rsquo;t measure its voltage or read its firmware version, and we haven&rsquo;t confirmed an open or a close from our computer yet.</li>
+<li>We did this on one hub. We didn&rsquo;t measure its voltage or read its firmware version, and one confirmed open and one confirmed close is all we&rsquo;ve had it do so far.</li>
 <li>A garage door is heavy. Leave its safety sensors connected, and only move it from software while you can see it. The project knows of no stop command, so once the door is moving, its wall button or its sensors stop it, not the computer.</li>
 </ul>
 
