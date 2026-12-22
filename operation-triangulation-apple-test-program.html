@@ -24,7 +24,8 @@
 <main>
 <h1>Apple&rsquo;s own test program and the chip addresses of Operation Triangulation</h1>
 <p class="adv-meta dated">Mercury-Redstone Research LLC &middot; <time datetime="2026-12-22">December 22, 2026</time></p>
-<p class="lede">Apple&rsquo;s own test program for the iPhone 12 uses one of the exact chip addresses from Operation Triangulation, the iPhone attack that Kaspersky made public in 2023. It also uses 21 more in the range that Kaspersky called &ldquo;the second unknown region.&rdquo; Apple&rsquo;s update files for 30 iOS beta builds had the program in them, from June 2021 to July 2022.</p>
+<p class="adv-meta">Updated later that day: two more addresses, and one correction under How we searched.</p>
+<p class="lede">Apple&rsquo;s own test program for the iPhone 12 uses one of the exact chip addresses from Operation Triangulation, the iPhone attack that Kaspersky made public in 2023. It also uses 21 more in the range that Kaspersky called &ldquo;the second unknown region.&rdquo; Apple&rsquo;s update files for 30 iOS beta builds had the program in them, from June 2021 to July 2022. Two more of the exact addresses are in firmware that Apple released to everybody, one of them since September 2018.</p>
 
 <h2>The question</h2>
 <p>In December 2023, Kaspersky <a href="https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/">published the details</a> of the attack. One step of it wrote to registers of the chip that Kaspersky couldn&rsquo;t find in any firmware it checked. A register is a fixed address inside the chip: software writes a number there to control a part of the hardware.</p>
@@ -88,18 +89,30 @@ ldr  x8, [x22]    ; reads it</code></pre>
 0x2061500d0</code></pre>
 <p>The program&rsquo;s own text calls the list <code>AgxAscWrapTop<wbr>ChinookAscChinook<wbr>DefaultTunables</code>. <code>Agx</code> is <a href="https://asahilinux.org/docs/project/glossary/">Apple&rsquo;s name for its graphics hardware</a>. <code>Chinook</code> is a processor core: the graphics firmware in iOS 15.0.1 has <code>Chinook-ASC4</code> in one list with <code>Tempest-ASC4</code>, and Tempest is <a href="https://asahilinux.org/docs/hw/soc/soc-codenames/">the small core of the A12</a>.</p>
 <p>The same list is in released iOS versions, for another part of the chip. The Neural Engine&rsquo;s firmware calls it <code>ASC_CHINOOK</code>. It has all 21 of the same distances, and adds them to <code>0x26b000000</code>. We found it in iOS 14.1, from October 2020, and in iOS 15.0.1, 15.7 and 16.6.</p>
-<p>By Apple&rsquo;s own names, then, the second range belongs to a processor core that Apple builds into more than one part of the chip. That fits something of Apple&rsquo;s own better than a separate component from another company. It doesn&rsquo;t settle who designed each piece inside that core. The list also doesn&rsquo;t say what the five exact registers do. A debug feature for that core&rsquo;s cache, which is what Martin and Kaspersky concluded, would fit.</p>
+<p>By Apple&rsquo;s own names, then, the second range belongs to a processor core that Apple builds into more than one part of the chip. That fits something of Apple&rsquo;s own better than a separate component from another company. It doesn&rsquo;t settle who designed each piece inside that core. The list also doesn&rsquo;t say what the five exact registers do. Other files of Apple name two of them in the Neural Engine&rsquo;s copy of that core, and both names are about its cache. That fits what Martin and Kaspersky concluded, a debug feature for the cache.</p>
 
+<h2>Two more of the addresses, in firmware Apple released</h2>
+<p>We searched again, this time for addresses that the firmware puts together from a starting address and a distance. Two more of Kaspersky&rsquo;s six addresses are in software that Apple released, and we found a name for a third:</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Address</th><th scope="col">Where</th><th scope="col">Name</th></tr></thead>
+<tbody>
+<tr><td><code>0x206140008</code></td><td>Read by the graphics firmware of the A12 to A16, in all 566 versions we read, from iOS 12.0 (September 2018) to 16.6</td><td><code>L2C_ERR_STS</code></td></tr>
+<tr><td><code>0x206150020</code></td><td>Set to 0 by the M2&rsquo;s graphics firmware in macOS 13.4.1 (June 2023), not in 13.4 or 13.5</td><td>None found</td></tr>
+<tr><td><code>0x206140108</code></td><td>In no file we read</td><td><code>L2_CRAMCONFIG</code></td></tr>
+</tbody></table></div>
+<p>The names are Apple&rsquo;s for the Neural Engine, which has the same kind of block at <code>0x26b000000</code>. In iOS 12.0, both parts run the same driver for it. L2 is the level 2 cache, a small, fast memory beside the processor.</p>
+<p>macOS 13.4.1 is also the release in which Apple fixed the attack&rsquo;s kernel bug, <a href="https://support.apple.com/en-us/102162">CVE-2023-32434</a>. We don&rsquo;t know if the two belong together.</p>
+<p>The GitHub user justtryingthingsout had named both registers for the graphics part in November 2024, without a source: <a href="https://gist.github.com/justtryingthingsout/c42ae25bd0238ae5f74cb3db1299b568">L2C Error Status</a> and <a href="https://gist.github.com/justtryingthingsout/cc2d0d1ceab2acd817fd551722d13a15">L2C RAM Configuration</a>.</p>
 <h2>What this doesn&rsquo;t show</h2>
 <ul>
-<li><strong>Where the attackers learned it.</strong> Kaspersky&rsquo;s <a href="https://securelist.com/operation-triangulation/109842/">oldest traces of the attack</a> are from 2019. The oldest copy of the program we found is from June 2021. Nothing here says that the attackers read it there.</li>
-<li><strong>The other five exact addresses.</strong> They aren&rsquo;t in the program in any form we looked for. Two of them are 24 bytes before registers on the list.</li>
+<li><strong>Where the attackers learned it.</strong> Kaspersky&rsquo;s <a href="https://securelist.com/operation-triangulation/109842/">oldest traces of the attack</a> are from 2019. The oldest copy of the program we found is from June 2021. The graphics firmware that reads <code>0x206140008</code> is older, from September 2018. Nothing here says that the attackers read it in either one.</li>
+<li><strong>The other five exact addresses.</strong> They aren&rsquo;t in the program in any form we looked for. Two of them are 24 bytes before registers on the list. Two are in firmware Apple released, see above. We didn&rsquo;t find the other three in any file.</li>
 <li><strong>Kaspersky&rsquo;s table of 256 numbers,</strong> which the attack also needed. It isn&rsquo;t in the program.</li>
 <li><strong>Other chips.</strong> The program we describe is for the A14. The attack worked on the A12 to the A16. The test programs for the A12 and A13 don&rsquo;t have these addresses, and the file for the A15 holds only zeros.</li>
 </ul>
 
 <h2>How we searched</h2>
-<p>First we searched 9,899 firmware files from 537 builds of iOS, iPadOS and macOS for the addresses as whole numbers, written out or put together in code: 7,374 device trees, 640 kernels, 1,863 other firmware files and 22 test programs. Of the exact addresses, only <code>0x206040000</code> was there, and only in the test programs for the A14.</p>
+<p>First we searched 9,899 firmware files from 537 builds of iOS, iPadOS and macOS for the addresses as whole numbers, written out or put together in code: 7,374 device trees, 640 kernels, 1,863 other firmware files and 22 test programs. As a whole number, only one of the exact addresses was there, <code>0x206040000</code>, and only in the test programs for the A14.</p>
 <p>Then we opened the 22 test programs again with different tools and looked for every other form we could think of: a starting address plus a distance, rows of a table, and numbers put together from parts. One of the 22 is the file with only zeros. The other 21 opened completely, and Apple&rsquo;s checksums inside them were right. We found the list in this second search.</p>
 <p>What we didn&rsquo;t read:</p>
 <ul>
@@ -108,8 +121,8 @@ ldr  x8, [x22]    ; reads it</code></pre>
 <li>1,479 kernels, for lack of time</li>
 <li>the disk images inside the update files</li>
 </ul>
-<p>In the files outside the test programs, the first search would have missed an address stored as a starting address plus a distance. We checked that form only in the graphics firmware of four releases.</p>
-<p>We found nobody who had published this before. We searched GitHub, Hacker News, The Apple Wiki, Kaspersky&rsquo;s later posts and the web. We couldn&rsquo;t search the posts on X, Discord or Telegram.</p>
+<p>In the files outside the test programs, the first search missed addresses stored as a starting address plus a distance. We had checked that form in the graphics firmware of four releases and found nothing. That was our mistake: those files do read <code>0x206140008</code>. We then read 566 versions of that firmware, for the A12 to A16, and all of them do.</p>
+<p>We found nobody who had published the addresses in the test program or in the released firmware before. The names of two registers had been published, see above. We searched GitHub, Hacker News, The Apple Wiki, Kaspersky&rsquo;s later posts and the web. We couldn&rsquo;t search the posts on X, Discord or Telegram.</p>
 
 <h2>How to check it</h2>
 <p>Open the full over-the-air update file of one of the betas in the table, for an iPhone 12. It&rsquo;s a zip file with the folder above. The test program is an EFI firmware volume whose parts are compressed, so a plain search of the file finds nothing. In iOS 16 beta 4:</p>
@@ -128,6 +141,8 @@ ldr  x8, [x22]    ; reads it</code></pre>
 <li>Apple, <a href="https://developer.apple.com/news/releases/">Releases</a>, for the dates, in the Internet Archive&rsquo;s copies from 2021 and 2022</li>
 <li>Asahi Linux, <a href="https://asahilinux.org/docs/project/glossary/">Glossary</a> and <a href="https://asahilinux.org/docs/hw/soc/soc-codenames/">SoC codenames</a></li>
 <li>ane-guide, an open-source guide to Apple&rsquo;s Neural Engine on GitHub, appendix C.4. It described the <code>ASC_CHINOOK</code> list in the M1&rsquo;s Neural Engine firmware before we did.</li>
+<li>justtryingthingsout on GitHub, <a href="https://gist.github.com/justtryingthingsout/c42ae25bd0238ae5f74cb3db1299b568">Graphics AGX L2C Error Status</a> and <a href="https://gist.github.com/justtryingthingsout/cc2d0d1ceab2acd817fd551722d13a15">Graphics AGX L2C RAM Configuration</a>, November 30, 2024</li>
+<li>Apple, <a href="https://support.apple.com/en-us/102162">About the security content of macOS Ventura 13.4.1</a>, June 21, 2023</li>
 </ul>
 
 <p class="aside">Questions: <a class="mail" href="mailto:research@mercuryredstone.org">research@mercuryredstone.org</a>. Mercury-Redstone Research LLC is not affiliated with Apple or Kaspersky.</p>
