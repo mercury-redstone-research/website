@@ -23,10 +23,16 @@
 </header>
 <main>
 <h1>Advisories</h1>
-<p class="totals"><span class="stat"><strong>95</strong> reports sent since November 2026</span> &middot; <span class="stat"><strong>12</strong> published as advisories</span> &middot; <span class="stat"><strong>72</strong> in disclosure</span> &middot; <span class="stat"><strong>11</strong> closed without an advisory</span></p>
+<p class="totals"><span class="stat"><strong>96</strong> reports sent since November 2026</span> &middot; <span class="stat"><strong>12</strong> published as advisories</span> &middot; <span class="stat"><strong>73</strong> in disclosure</span> &middot; <span class="stat"><strong>11</strong> closed without an advisory</span></p>
 <p class="lede">Our security advisories are listed here once they are published and the fixed release is out, newest first. How and when we publish is set out in our <a href="disclosure.html">disclosure policy</a>. Every report we send has an MRR id, so an id missing from this list belongs to a report counted further down.</p>
 
 <ul class="advisories">
+<li>
+<p class="adv-meta"><span class="adv-id">MRR-2026-074</span> &middot; <time datetime="2026-12-22">2026-12-22</time></p>
+<h2><a href="mrr-2026-074.html">Uploaded files can be read by every local user (Plug.Upload temporary directory)</a></h2>
+<p class="adv-detail">plug &gt;= 0.1.0, &lt; 1.21.0 (fixed in 1.21.0) &middot; CVE: <span class="adv-cve">CVE-2026-155471</span></p>
+<p class="adv-detail adv-record"><strong class="sev">Low</strong> (CVSS 2.0), as rated in the advisory &middot; reported <time datetime="2026-12-22">2026-12-22</time></p>
+</li>
 <li>
 <p class="adv-meta"><span class="adv-id">MRR-2026-010</span> &middot; <time datetime="2026-12-19">2026-12-19</time></p>
 <h2><a href="mrr-2026-010.html">Stack memory disclosure and crash via repeated DNR option requests in DHCPv6 (only with DNR configured)</a></h2>
@@ -97,15 +103,10 @@
 <p class="adv-detail"><span class="adv-id">MRR-2026-018</span> &middot; <a href="https://github.com/parse-community/parse-server/security/advisories/GHSA-chrg-65rv-q3r7">GHSA-chrg-65rv-q3r7</a> &middot; <strong class="sev">High</strong> (CVSS 8.2), as rated in the advisory &middot; reported <time datetime="2026-11-25">2026-11-25</time></p>
 <p class="adv-detail">The fixed release, 9.12.1-alpha.14, is not out yet (newest release 9.12.0); it is listed above once it is.</p>
 </li>
-<li>
-<p class="adv-meta">plug &middot; 1 advisory</p>
-<p class="adv-detail"><span class="adv-id">MRR-2026-074</span> &middot; <a href="https://github.com/elixir-plug/plug/security/advisories/GHSA-98gh-x2cw-f3v8">GHSA-98gh-x2cw-f3v8</a> &middot; <strong class="sev">Low</strong> (CVSS 2), as rated in the advisory &middot; reported <time datetime="2026-12-22">2026-12-22</time></p>
-<p class="adv-detail">The fixed release, 1.21.0, is not out yet; it is listed above once it is.</p>
-</li>
 </ul>
 
 <h2 class="pending">Reported, not yet published</h2>
-<p class="adv-ids"><span class="adv-id">MRR-2026-007</span>, <span class="adv-id">MRR-2026-009</span>, <span class="adv-id">MRR-2026-011</span>, <span class="adv-id">MRR-2026-019</span> to <span class="adv-id">MRR-2026-020</span>, <span class="adv-id">MRR-2026-023</span>, <span class="adv-id">MRR-2026-026</span> to <span class="adv-id">MRR-2026-047</span>, <span class="adv-id">MRR-2026-049</span> to <span class="adv-id">MRR-2026-063</span>, <span class="adv-id">MRR-2026-065</span> to <span class="adv-id">MRR-2026-067</span>, <span class="adv-id">MRR-2026-069</span> to <span class="adv-id">MRR-2026-073</span> and <span class="adv-id">MRR-2026-075</span> to <span class="adv-id">MRR-2026-095</span>: the 72 reports below.</p>
+<p class="adv-ids"><span class="adv-id">MRR-2026-007</span>, <span class="adv-id">MRR-2026-009</span>, <span class="adv-id">MRR-2026-011</span>, <span class="adv-id">MRR-2026-019</span> to <span class="adv-id">MRR-2026-020</span>, <span class="adv-id">MRR-2026-023</span>, <span class="adv-id">MRR-2026-026</span> to <span class="adv-id">MRR-2026-047</span>, <span class="adv-id">MRR-2026-049</span> to <span class="adv-id">MRR-2026-063</span>, <span class="adv-id">MRR-2026-065</span> to <span class="adv-id">MRR-2026-067</span>, <span class="adv-id">MRR-2026-069</span> to <span class="adv-id">MRR-2026-073</span> and <span class="adv-id">MRR-2026-075</span> to <span class="adv-id">MRR-2026-096</span>: the 73 reports below.</p>
 <ul class="advisories">
 <li>
 <p class="adv-meta">Apple &middot; 4 reports &middot; disclosure in progress</p>
@@ -116,7 +117,7 @@
 <p class="adv-detail">Sent in November and December 2026, each privately to the project&rsquo;s maintainers. No project is named here before its maintainers publish.</p>
 </li>
 <li>
-<p class="adv-meta">Bug bounty programs &middot; 40 reports &middot; confidential</p>
+<p class="adv-meta">Bug bounty programs &middot; 41 reports &middot; confidential</p>
 <p class="adv-detail">Sent in November and December 2026. Each is confidential under its program’s terms, so no program is named here.</p>
 </li>
 </ul>
