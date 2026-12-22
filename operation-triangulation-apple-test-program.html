@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Apple's own test program and the chip addresses of Operation Triangulation &middot; Mercury-Redstone Research</title>
+<meta name="description" content="Apple's test program for the iPhone 12 was in the update files of 30 iOS beta builds. It uses one of the exact chip addresses of Operation Triangulation, and 21 more in the range Kaspersky called unknown.">
+<link rel="canonical" href="https://mercuryredstone.org/operation-triangulation-apple-test-program">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+<header class="site">
+<a class="brand" href="index.html">Mercury-Redstone Research</a>
+<nav aria-label="Site">
+<a href="approach.html">How we work</a>
+<a href="disclosure.html">Disclosure policy</a>
+<a href="advisories.html">Advisories</a>
+</nav>
+</header>
+<main>
+<h1>Apple&rsquo;s own test program and the chip addresses of Operation Triangulation</h1>
+<p class="adv-meta dated">Mercury-Redstone Research LLC &middot; <time datetime="2026-12-22">December 22, 2026</time></p>
+<p class="lede">Apple&rsquo;s own test program for the iPhone 12 uses one of the exact chip addresses from Operation Triangulation, the iPhone attack that Kaspersky made public in 2023. It also uses 21 more in the range that Kaspersky called &ldquo;the second unknown region.&rdquo; Apple&rsquo;s update files for 30 iOS beta builds had the program in them, from June 2021 to July 2022.</p>
+
+<h2>The question</h2>
+<p>In December 2023, Kaspersky <a href="https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/">published the details</a> of the attack. One step of it wrote to registers of the chip that Kaspersky couldn&rsquo;t find in any firmware it checked. A register is a fixed address inside the chip: software writes a number there to control a part of the hardware.</p>
+<p>Kaspersky gives six exact addresses. It recognized one of them, <code>0x206040000</code>, as a debug register of the small processor that runs the graphics part of the chip, the GPU. The other five are in a second range: <code>0x206140008</code>, <code>0x206140108</code>, <code>0x206150020</code>, <code>0x206150040</code> and <code>0x206150048</code>. Kaspersky hoped to learn &ldquo;what was located inside the second unknown region&rdquo; from Apple&rsquo;s fix, and couldn&rsquo;t. The fix, in iOS 16.6 of July 24, 2023, blocks both ranges, the second one from <code>0x206110000</code> to <code>0x206400000</code>.</p>
+<p>Two more sentences on that page are about what Kaspersky didn&rsquo;t know:</p>
+<ul>
+<li>&ldquo;Nevertheless, there is a possibility that it was previously revealed by mistake in some particular firmware or XNU source code release and then removed.&rdquo; (XNU is the kernel of iOS.)</li>
+<li>&ldquo;Neither do we know if it was developed by Apple or it&rsquo;s a third-party component like ARM CoreSight.&rdquo; (CoreSight is a set of debug parts that ARM licenses to chip makers.)</li>
+</ul>
+
+<p>People got further after that. Within a day, Hector Martin, who started Asahi Linux, <a href="https://web.archive.org/web/20241217185042/https://social.treehouse.systems/@marcan/111655847458820583">wrote</a> that the second range was probably for debugging a cache: &ldquo;I bet this is a cache RAM debug register.&rdquo; On January 9, 2024, Kaspersky added to its page that the feature &ldquo;provides direct memory access to the cache.&rdquo; How the attackers knew where the registers are, it wrote, &ldquo;still remains a mystery.&rdquo;</p>
+
+<h2>What we found, and where</h2>
+<p>Apple has a diagnostics program that runs in place of iOS to test a device. In some betas, the full over-the-air update file had a copy of it in this folder:</p>
+<p><code>AssetData/<wbr>boot/<wbr>Firmware/<wbr>AppleInternal/<wbr>Diags/<wbr>bin/</code></p>
+<p>The files for the iPhone 12 and 12 Pro are <code>diag-D53G.im4p</code> and <code>diag-D53P.im4p</code>. They aren&rsquo;t encrypted. The iPhone 12 mini and 12 Pro Max have the same bytes under other names. The iPad Air with the same chip, the A14, has its own version with the same addresses. We also read the restore files (IPSW) of three of the betas, and those don&rsquo;t have the folder.</p>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">iOS version</th><th scope="col">Released</th><th scope="col">Is the test program in the update file?</th></tr></thead>
+<tbody>
+<tr><td>15 beta 1</td><td>June 2021</td><td>Not known, Apple&rsquo;s server no longer gives out the file</td></tr>
+<tr><td>15 beta 2 (19A5281h)</td><td>June 24, 2021</td><td>Yes, the first we found</td></tr>
+<tr><td>15 beta 3 to 15.0</td><td>July to September 2021</td><td>Not known, Apple&rsquo;s server no longer gives out the files</td></tr>
+<tr><td>15.1 beta 1 to 15.6 beta 5</td><td>September 2021 to July 2022</td><td>Yes, in all 24 betas</td></tr>
+<tr><td>15.0.1 to 15.6</td><td>October 2021 to July 2022</td><td>No, in none of the 12 releases</td></tr>
+<tr><td>16 beta 1 to 16 beta 4 (20A5328h)</td><td>June 6 to July 27, 2022</td><td>Yes, in all 5 builds</td></tr>
+<tr><td>16 beta 5 (20A5339d)</td><td>August 8, 2022</td><td>No, and in no later version we read, up to 16.1.2</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>The exact address</h2>
+<p>A part of the program called PdumpPlayer has a function that puts two addresses together and uses both. These are the lines in iOS 16 beta 4. The notes after the semicolons are ours, and three dots mark lines we left out.</p>
+<pre><code>mov  x8, #0x110
+movk x8, #0x615, lsl #16
+movk x8, #2, lsl #32
+; x8 is now 0x206150110
+ldr  x9, [x8]     ; reads it
+...
+mov  x22, #0x6040000
+movk x22, #2, lsl #32
+; x22 is now 0x206040000
+...
+str  x8, [x22]    ; writes it
+...
+ldr  x8, [x22]    ; reads it</code></pre>
+<p>Two of the function&rsquo;s own messages:</p>
+<ul>
+<li><code>Timed out waiting for DBG_WRAP.DBG_ACK to become 1 DBG_WRAP: 0x%llx</code></li>
+<li><code>Could not setup software access for debug registers</code></li>
+</ul>
+<p>In place of <code>0x%llx</code> the program prints the number it read from <code>0x206040000</code>. So Apple&rsquo;s name for that register is <code>DBG_WRAP</code>, which agrees with what Kaspersky had worked out.</p>
+<p>The other address, <code>0x206150110</code>, is in the second range. The program reads it and tests one bit. If that bit is 0, it reports that the processor in the graphics part wasn&rsquo;t started.</p>
+
+<h2>What Apple calls the second range</h2>
+<p>Another part of the program, called PMGR, has a list of 21 registers that it sets. Each row of the list gives a distance, and the program adds it to <code>0x206000000</code> to get the address. Twenty of the 21 are in the second range. The third line below stands for 16 of them, 8 bytes apart.</p>
+<pre><code>0x206140020
+0x206140120
+0x206140130 to 0x2061401a8
+0x206145010
+0x2061500d0</code></pre>
+<p>The program&rsquo;s own text calls the list <code>AgxAscWrapTop<wbr>ChinookAscChinook<wbr>DefaultTunables</code>. <code>Agx</code> is <a href="https://asahilinux.org/docs/project/glossary/">Apple&rsquo;s name for its graphics hardware</a>. <code>Chinook</code> is a processor core: the graphics firmware in iOS 15.0.1 has <code>Chinook-ASC4</code> in one list with <code>Tempest-ASC4</code>, and Tempest is <a href="https://asahilinux.org/docs/hw/soc/soc-codenames/">the small core of the A12</a>.</p>
+<p>The same list is in released iOS versions, for another part of the chip. The Neural Engine&rsquo;s firmware calls it <code>ASC_CHINOOK</code>. It has all 21 of the same distances, and adds them to <code>0x26b000000</code>. We found it in iOS 14.1, from October 2020, and in iOS 15.0.1, 15.7 and 16.6.</p>
+<p>By Apple&rsquo;s own names, then, the second range belongs to a processor core that Apple builds into more than one part of the chip. That fits something of Apple&rsquo;s own better than a separate component from another company. It doesn&rsquo;t settle who designed each piece inside that core. The list also doesn&rsquo;t say what the five exact registers do. A debug feature for that core&rsquo;s cache, which is what Martin and Kaspersky concluded, would fit.</p>
+
+<h2>What this doesn&rsquo;t show</h2>
+<ul>
+<li><strong>Where the attackers learned it.</strong> Kaspersky&rsquo;s <a href="https://securelist.com/operation-triangulation/109842/">oldest traces of the attack</a> are from 2019. The oldest copy of the program we found is from June 2021. Nothing here says that the attackers read it there.</li>
+<li><strong>The other five exact addresses.</strong> They aren&rsquo;t in the program in any form we looked for. Two of them are 24 bytes before registers on the list.</li>
+<li><strong>Kaspersky&rsquo;s table of 256 numbers,</strong> which the attack also needed. It isn&rsquo;t in the program.</li>
+<li><strong>Other chips.</strong> The program we describe is for the A14. The attack worked on the A12 to the A16. The test programs for the A12 and A13 don&rsquo;t have these addresses, and the file for the A15 holds only zeros.</li>
+</ul>
+
+<h2>How we searched</h2>
+<p>First we searched 9,899 firmware files from 537 builds of iOS, iPadOS and macOS for the addresses as whole numbers, written out or put together in code: 7,374 device trees, 640 kernels, 1,863 other firmware files and 22 test programs. Of the exact addresses, only <code>0x206040000</code> was there, and only in the test programs for the A14.</p>
+<p>Then we opened the 22 test programs again with different tools and looked for every other form we could think of: a starting address plus a distance, rows of a table, and numbers put together from parts. One of the 22 is the file with only zeros. The other 21 opened completely, and Apple&rsquo;s checksums inside them were right. We found the list in this second search.</p>
+<p>What we didn&rsquo;t read:</p>
+<ul>
+<li>48 update files that Apple&rsquo;s server no longer gives out or that we have no address for</li>
+<li>133 encrypted files, among them the boot loader and the Secure Enclave&rsquo;s firmware</li>
+<li>1,479 kernels, for lack of time</li>
+<li>the disk images inside the update files</li>
+</ul>
+<p>In the files outside the test programs, the first search would have missed an address stored as a starting address plus a distance. We checked that form only in the graphics firmware of four releases.</p>
+<p>We found nobody who had published this before. We searched GitHub, Hacker News, The Apple Wiki, Kaspersky&rsquo;s later posts and the web. We couldn&rsquo;t search the posts on X, Discord or Telegram.</p>
+
+<h2>How to check it</h2>
+<p>Open the full over-the-air update file of one of the betas in the table, for an iPhone 12. It&rsquo;s a zip file with the folder above. The test program is an EFI firmware volume whose parts are compressed, so a plain search of the file finds nothing. In iOS 16 beta 4:</p>
+<ul>
+<li>PdumpPlayer has the file ID <code>aeb9c057-fd64-469b-83ca-d06bfe369df4</code>. The two groups of lines above start at <code>0x5964</code> and <code>0x5984</code>.</li>
+<li>PMGR has the file ID <code>ebe6d086-6325-44c0-9e66-7382a45cec99</code>, in the second of the two volumes. The number <code>0x206000000</code> is at <code>0x18158</code>, and the address of the list comes right after it.</li>
+</ul>
+<p>We only read the files. We never ran the program, and nobody has to run it to check this.</p>
+
+<h2>Sources</h2>
+<ul>
+<li>Kaspersky, <a href="https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/">Operation Triangulation: The last (hardware) mystery</a>, December 27, 2023, updated January 9, 2024</li>
+<li>Kaspersky, <a href="https://securelist.com/operation-triangulation/109842/">Operation Triangulation: iOS devices targeted with previously unknown malware</a>, June 1, 2023</li>
+<li>Hector Martin, <a href="https://web.archive.org/web/20241217185042/https://social.treehouse.systems/@marcan/111655847458820583">thread on the talk</a>, December 2023, in the Internet Archive&rsquo;s copy</li>
+<li>Apple, <a href="https://support.apple.com/en-us/120338">About the security content of iOS 16.6 and iPadOS 16.6</a>, CVE-2023-38606</li>
+<li>Apple, <a href="https://developer.apple.com/news/releases/">Releases</a>, for the dates, in the Internet Archive&rsquo;s copies from 2021 and 2022</li>
+<li>Asahi Linux, <a href="https://asahilinux.org/docs/project/glossary/">Glossary</a> and <a href="https://asahilinux.org/docs/hw/soc/soc-codenames/">SoC codenames</a></li>
+<li>ane-guide, an open-source guide to Apple&rsquo;s Neural Engine on GitHub, appendix C.4. It described the <code>ASC_CHINOOK</code> list in the M1&rsquo;s Neural Engine firmware before we did.</li>
+</ul>
+
+<p class="aside">Questions: <a class="mail" href="mailto:research@mercuryredstone.org">research@mercuryredstone.org</a>. Mercury-Redstone Research LLC is not affiliated with Apple or Kaspersky.</p>
+</main>
+<footer class="site">
+<p>&copy; 2026 Mercury-Redstone Research LLC &middot; Ohio, United States</p>
+</footer>
+</div>
+</body>
+</html>
