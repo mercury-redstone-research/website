@@ -150,6 +150,22 @@ h2.pending + .advisories, .adv-ids + .advisories { margin-top: 1rem; }
 .adv-detail + .adv-detail { margin-top: .2rem; }
 .advisories time, .totals .stat, .adv-id { white-space: nowrap; }
 
+/* An advisory's own page: the advisory's title, then its facts, one row each (label over value on a phone) */
+.adv-title { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); overflow-wrap: break-word; }
+.facts { margin: 2.25rem 0 1rem; border-top: 1px solid var(--rule); }
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem 1rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.facts dt { flex: 0 0 13.5rem; color: var(--muted); font-size: .95rem; }
+.facts dd { flex: 1 1 14rem; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.facts time { white-space: nowrap; }
+.facts + .adv-record { margin: 0 0 1rem; }
+
 /* Write-ups: tables, commands and the wiring drawing */
 .scroll { overflow-x: auto; margin: 0 0 1rem; }
 table { border-collapse: collapse; width: 100%; font-size: .95rem; }
@@ -181,4 +197,7 @@ footer.site p { margin: 0; }
   .page { padding-top: 1.5rem; }
   main { padding: 2.25rem 0 3rem; }
   .lede { font-size: 1.075rem; }
+  .facts > div { gap: 0; padding: .6rem 0; }
+  .facts dt, .facts dd { flex-basis: 100%; line-height: 1.5; }
+  .facts dt { font-size: .9rem; }
 }
