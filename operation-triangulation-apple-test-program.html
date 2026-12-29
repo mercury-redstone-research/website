@@ -25,8 +25,9 @@
 <main>
 <h1>Apple&rsquo;s own test program and the chip addresses of Operation Triangulation</h1>
 <p class="adv-meta dated">Mercury-Redstone Research LLC &middot; <time datetime="2026-12-22">December 22, 2026</time></p>
-<p class="adv-meta">Updated later that day: two more addresses, and one correction under How we searched.</p>
-<p class="lede">Apple&rsquo;s own test program for the iPhone 12 uses one of the exact chip addresses from Operation Triangulation, the iPhone attack that Kaspersky made public in 2023. It also uses 21 more in the range that Kaspersky called &ldquo;the second unknown region.&rdquo; Apple&rsquo;s update files for 30 iOS beta builds had the program in them, from June 2021 to July 2022. Two more of the exact addresses are in firmware that Apple released to everybody, one of them since September 2018.</p>
+<p class="adv-meta">Updated later that day: two more addresses, and one correction under How we searched. Updated December 28, 2026: one correction in the first paragraph, what we told Apple, and how to check the graphics firmware.</p>
+<p class="lede">Apple&rsquo;s own test program for the iPhone 12 uses one of the exact chip addresses from Operation Triangulation, the iPhone attack that Kaspersky made public in 2023. It also uses 21 more in the range that Kaspersky called &ldquo;the second unknown region.&rdquo; Apple&rsquo;s update files for 30 iOS beta builds had the program in them, from June 2021 to July 2022. Two more of the exact addresses are in firmware that Apple released to everybody. One of them is used by all 566 versions we read of the graphics firmware for the A12 to A16 chips, betas included, from iOS 12.0 (September 2018) to 16.6. We didn&rsquo;t look for it in any version after 16.6.</p>
+<p>We wrote to Apple on December 22, 2026, the day this page went up, about the test program in the beta update files. As of December 28, 2026, we&rsquo;ve had only an automated reply.</p>
 
 <h2>The question</h2>
 <p>In December 2023, Kaspersky <a href="https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/">published the details</a> of the attack. One step of it wrote to registers of the chip that Kaspersky couldn&rsquo;t find in any firmware it checked. A register is a fixed address inside the chip: software writes a number there to control a part of the hardware.</p>
@@ -132,6 +133,37 @@ ldr  x8, [x22]    ; reads it</code></pre>
 <li>PMGR has the file ID <code>ebe6d086-6325-44c0-9e66-7382a45cec99</code>, in the second of the two volumes. The number <code>0x206000000</code> is at <code>0x18158</code>, and the address of the list comes right after it.</li>
 </ul>
 <p>We only read the files. We never ran the program, and nobody has to run it to check this.</p>
+<p>The address in the graphics firmware can be checked in iOS 12.0, build 16A366. The restore file (IPSW) for the iPhone XS is <code>iPhone11,2_<wbr>12.0_<wbr>16A366_<wbr>Restore.ipsw</code>, also a zip file. The graphics firmware in it is <code>Firmware/<wbr>agx/<wbr>armfw_g11p.im4p</code>, and the iPhone XS Max and XR have the same one. It isn&rsquo;t encrypted or compressed. It holds two programs, both Mach-O files with a list of their function names, and the first starts at <code>0x69</code>.</p>
+<p><code>0x206140008</code> isn&rsquo;t in there as one number, so a plain search finds nothing here either. Four functions put it together and read it. The numbers on the left are addresses in the first program. Add <code>0x8069</code> to get the place in the file.</p>
+<pre><code>_main
+1c540  mov  x9, #0x6000000
+1c544  movk x9, #2, lsl #32
+; x9 is now 0x206000000
+1c548  str  x9, [x0, #0x20]
+
+_ascwrap_dev_control_impl
+2488c  ldr  x8, [x20, #0x20]
+; 0x206000000 again
+...
+24898  stp  x8, x9, [x21, #8]
+; stored in _RTK_dev_asc
+
+_asc_dev_control_impl
+2ad98  mov  w8, #0x400000
+2ad9c  str  x8, [x19, #0x10]
+2ada0  bl   _RTK_dev_map_registers
+; maps 0x400000 bytes from there
+
+_asc_get_async_exception_info_impl
+2b170  mov  w9, #8
+2b174  ldr  x8, [x20, #8]
+; where 0x206000000 is mapped
+2b178  movk w9, #0x14, lsl #16
+; w9 is now 0x140008
+...
+2b180  ldr  x8, [x8, x9]
+; reads 0x206140008</code></pre>
+<p>Mapping means that from then on the firmware uses an address it picked itself in place of <code>0x206000000</code>. The last line adds <code>0x140008</code> to that address, so the register it reads is <code>0x206140008</code>. The last two functions are in <code>_RTK_dev_asc_<wbr>v2_dispatch</code>, the table of functions that belongs to <code>_RTK_dev_asc</code>. The second program starts at <code>0xcb26d</code> and has the same lines at other addresses.</p>
 
 <h2>Sources</h2>
 <ul>
